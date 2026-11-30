@@ -518,6 +518,20 @@ async function health(env) {
   // Cheap config assertion — catches a half-configured deploy without calling Razorpay.
   checks.razorpay_key = env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET ? "ok" : "missing_secret";
 
+  // Instagram comment-to-DM token. Informational only: it does not affect "ok" (payments).
+  if (!env.IG_ACCESS_TOKEN) {
+    checks.instagram = "missing_secret";
+  } else {
+    try {
+      const r = await fetch(IG_GRAPH + IG_USER_ID + "?fields=id", {
+        headers: { Authorization: "Bearer " + env.IG_ACCESS_TOKEN },
+      });
+      checks.instagram = r.ok ? "ok" : String(r.status);
+    } catch (e) {
+      checks.instagram = "unreachable";
+    }
+  }
+
   const ok = checks.brevo === "ok" && checks.razorpay_key === "ok";
   const body = { ok, checks, ts: new Date().toISOString() };
   const status = ok ? 200 : 503;
