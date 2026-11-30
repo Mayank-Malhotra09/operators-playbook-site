@@ -52,6 +52,8 @@ const IG_COMMENT_MAX_AGE_MS = 6.5 * 24 * 3600 * 1000; // private replies close a
 // Keyword → DM text. Keywords are matched as whole words, case-insensitive.
 // Add one entry per free resource when its post goes out.
 const IG_KEYWORDS = {
+  // R04 v2 (2 Dec 2026)
+  DIFFERENT: "Here's your creative diversity checklist 👇\nhttps://operatorsplaybook.com/free/different\n\nFollow @operators.playbook so you don't miss the next one.",
 };
 const IG_PUBLIC_REPLY = "Sent 📩 Check your DMs (it may be under Message requests).";
 
@@ -443,8 +445,14 @@ async function handleLead(request, env) {
     // whereas an attribute written during contact CREATION never "changes" and so
     // would silently never fire for anyone who goes straight to buy.
     // The attribute is still written: it drives segmentation and reporting.
+    // Free resource pages (/free/...) send source "free-<slug>". Those sign-ups must NOT join
+    // Leads (that starts the course nurture): they go to BREVO_FREE_LIST_ID, or, until that list
+    // exists, are saved as contacts with no list.
+    const fromFree = !!(data && typeof data.source === "string" && data.source.startsWith("free-"));
     const lists = [];
-    if (env.BREVO_LEADS_LIST_ID) lists.push(parseInt(env.BREVO_LEADS_LIST_ID, 10));
+    if (fromFree) {
+      if (env.BREVO_FREE_LIST_ID) lists.push(parseInt(env.BREVO_FREE_LIST_ID, 10));
+    } else if (env.BREVO_LEADS_LIST_ID) lists.push(parseInt(env.BREVO_LEADS_LIST_ID, 10));
     if (fromCheckout && env.BREVO_CHECKOUT_LIST_ID) {
       lists.push(parseInt(env.BREVO_CHECKOUT_LIST_ID, 10));
     }
