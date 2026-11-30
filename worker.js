@@ -22,6 +22,9 @@ export default {
     if (url.pathname === "/api/lead" && request.method === "POST") {
       return handleLead(request, env);
     }
+    if (url.pathname.startsWith("/free/")) {
+      return handleFree(request, env, url);
+    }
     if (url.pathname === "/api/health") {
       return health(env);
     }
@@ -49,13 +52,204 @@ const IG_GRAPH = "https://graph.facebook.com/v21.0/";
 const IG_RECENT_POSTS = "10"; // the 10 newest posts are checked, whatever their age
 const IG_COMMENT_MAX_AGE_MS = 6.5 * 24 * 3600 * 1000; // private replies close at 7 days
 
-// Keyword → DM text. Keywords are matched as whole words, case-insensitive.
-// Add one entry per free resource when its post goes out.
-const IG_KEYWORDS = {
-  // R04 v2 (2 Dec 2026)
-  DIFFERENT: "Here's your creative diversity checklist 👇\nhttps://operatorsplaybook.com/free/different\n\nFollow @operators.playbook so you don't miss the next one.",
+// Free resources. Each page lives at /free/<slug> and only opens through the signed link in the DM
+// (see handleFree). keyword = the comment word (whole word, case-insensitive).
+// post = the Instagram post to comment on (shown on the locked page); null = "our latest post".
+const FREE = {
+  different: {
+    keyword: "DIFFERENT",
+    title: "The creative diversity check",
+    post: null, // set to the R04 v2 permalink after it publishes (2 Dec 2026)
+    intros: [
+      "Here's your creative diversity checklist 👇",
+      "Your checklist is ready 👇",
+      "As promised, the creative diversity check:",
+      "Here you go, the full checklist:",
+      "Thanks for commenting! Here's the checklist:",
+      "The cover-the-logo checklist, as promised 👇",
+    ],
+  },
+  prompts: {
+    keyword: "PROMPTS",
+    title: "The Meta Ads Prompt Pack",
+    post: null, // set to the Post 22 permalink after it publishes (3 Dec 2026)
+    intros: [
+      "Here's your Meta Ads Prompt Pack 👇",
+      "Your 5 prompts are ready 👇",
+      "As promised, all 5 prompts:",
+      "Here you go, the full Prompt Pack:",
+      "Thanks for commenting! Here are the prompts:",
+      "The Prompt Pack, with copy buttons 👇",
+    ],
+  },
 };
-const IG_PUBLIC_REPLY = "Sent 📩 Check your DMs (it may be under Message requests).";
+const IG_KEYWORDS = Object.fromEntries(Object.entries(FREE).map(([slug, f]) => [f.keyword, slug]));
+
+const IG_FOLLOW_LINES = [
+  "Follow @operators.playbook so you don't miss the next one.",
+  "A new one drops every week. Follow @operators.playbook to catch it.",
+  "More like this every week on @operators.playbook.",
+  "If it helps, a follow on @operators.playbook means you'll see the next one.",
+  "Follow along: next week's resource is already in the works.",
+];
+
+// Public replies on the comment. Many variations so the account never posts the same text
+// over and over (Instagram treats identical repeated replies as spam).
+const IG_PUBLIC_REPLIES = [
+  "Sent! Check your DMs 📩",
+  "Just sent it to your DMs 🙌",
+  "Done ✅ check your inbox",
+  "It's in your DMs now 📬",
+  "Sent it over! Look in Message requests if you don't see it",
+  "Check your DMs 👀",
+  "Just DM'd you the link",
+  "Sent 🔥 enjoy",
+  "On its way to your inbox 📩",
+  "Done! It's in your DMs",
+  "Sent you the link 🙌",
+  "Check your messages ✉️",
+  "DM sent! Let me know what you think",
+  "Just sent it, check your requests folder too",
+  "In your DMs 👊",
+  "Sent ✅",
+  "You've got mail 📬",
+  "Shared it in your DMs!",
+  "Sent! Hope it helps",
+  "Link's in your DMs 👆",
+  "Done, check your inbox 🙏",
+  "Sent it your way",
+  "Just messaged you 📩",
+  "Check DMs, it's there",
+  "Sent! Try it on your live ads",
+  "It's waiting in your DMs",
+  "Sent 🙌 tell me how it goes",
+  "DM'd you! Might be under Message requests",
+  "Just sent 👌",
+  "All yours, check your DMs",
+  "Sent the link over ✉️",
+  "Done 🔥",
+  "Check your inbox, just sent it",
+  "Sent! Save it for your next ad review",
+  "In your inbox now",
+  "Sent it ✅ enjoy",
+  "Just dropped it in your DMs",
+  "Done! Look for my message",
+  "Sent 📩 happy testing",
+  "Delivered to your DMs 🙌",
+  "Sent, let me know if the link doesn't open",
+  "Check your DMs for the link 👀",
+  "Sent it! Use it before your next launch",
+  "On its way ✉️",
+  "Just sent the link your way",
+  "Sent ✅ check Message requests if it's not in your inbox",
+  "There you go, it's in your DMs",
+  "Sent! Thanks for commenting 🙏",
+  "Done, sent the link 📬",
+  "It's in your messages 👊",
+  "Sent! Go get it",
+  "Your DMs have it now",
+  "Just sent it across 🙌",
+  "Sent 👍",
+  "DM sent ✅",
+];
+
+// Deterministic pick from a list, keyed on the comment id (spreads variations evenly).
+function igPick(list, key, salt) {
+  let h = 2166136261;
+  const s = String(key) + "|" + (salt || "");
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return list[(h >>> 0) % list.length];
+}
+
+// Signed, comment-specific link: /free/<slug>?t=<commentId>.<sig>
+async function freeLink(env, slug, commentId) {
+  const base = "https://operatorsplaybook.com/free/" + slug;
+  if (!env.FREE_LINK_SECRET) return base; // gate off until the secret exists
+  const sig = (await hmacSha256Hex(env.FREE_LINK_SECRET, slug + "|" + commentId)).slice(0, 24);
+  return base + "?t=" + encodeURIComponent(commentId) + "." + sig;
+}
+
+async function igDmText(env, slug, commentId) {
+  const f = FREE[slug];
+  return igPick(f.intros, commentId, "intro") + "\n" + (await freeLink(env, slug, commentId)) +
+    "\n\n" + igPick(IG_FOLLOW_LINES, commentId, "follow");
+}
+
+// ---------- /free/<slug>: only through the DM link ----------
+// The DM link carries ?t=<commentId>.<sig>. A valid one sets a cookie for that resource and
+// redirects to the clean URL; later visits pass on the cookie. Anyone else gets the locked page
+// ("comment KEYWORD on the post"). /free/ (the index), free.css and free.js stay public.
+// Needs the Worker secret FREE_LINK_SECRET; without it the pages are open (gate off).
+const FREE_COOKIE_MAX_AGE = 365 * 24 * 3600;
+
+async function handleFree(request, env, url) {
+  const path = url.pathname;
+  if (path === "/free/" || path === "/free/index.html" || /^\/free\/free\.(css|js)$/.test(path)) {
+    return env.ASSETS.fetch(request);
+  }
+  const slug = path.replace(/^\/free\//, "").replace(/(\.html|\/)$/, "");
+  const f = FREE[slug];
+  if (!f || !env.FREE_LINK_SECRET) return env.ASSETS.fetch(request);
+
+  const cookieName = "opf_" + slug;
+  const cookieVal = (await hmacSha256Hex(env.FREE_LINK_SECRET, "cookie|" + slug)).slice(0, 32);
+  const cookies = Object.fromEntries((request.headers.get("Cookie") || "").split(/;\s*/).filter(Boolean)
+    .map((c) => [c.slice(0, c.indexOf("=")), c.slice(c.indexOf("=") + 1)]));
+
+  const t = url.searchParams.get("t");
+  if (t) {
+    const dot = t.lastIndexOf(".");
+    const cid = t.slice(0, dot), sig = t.slice(dot + 1);
+    const want = (await hmacSha256Hex(env.FREE_LINK_SECRET, slug + "|" + cid)).slice(0, 24);
+    if (dot > 0 && sig === want) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: "/free/" + slug,
+          "Set-Cookie": `${cookieName}=${cookieVal}; Path=/free; Max-Age=${FREE_COOKIE_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+  }
+
+  if (cookies[cookieName] === cookieVal) {
+    const asset = await env.ASSETS.fetch(new Request(url.origin + "/free/" + slug, request));
+    const res = new Response(asset.body, asset);
+    res.headers.set("Cache-Control", "private, no-store");
+    res.headers.set("X-Robots-Tag", "noindex");
+    return res;
+  }
+  return lockedPage(f);
+}
+
+function lockedPage(f) {
+  const where = f.post
+    ? `<a href="${f.post}">this post</a>`
+    : `our latest post on <a href="https://www.instagram.com/operators.playbook/">@operators.playbook</a>`;
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="robots" content="noindex" />
+<title>${f.title} — Operator's Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/free/free.css" /></head><body><div class="wrap">
+<div class="top"><a class="brand" href="/free/"><i>OP</i>Operator's Playbook</a><a class="all" href="/free/">All free resources &rarr;</a></div>
+<p class="kicker">Free, for commenters</p><h1>${f.title}</h1>
+<p class="lede">This one is free, and it comes straight to your Instagram DMs.</p>
+<div class="card accent"><h3>How to get it</h3>
+<ul class="list steps"><li>Comment <strong>${f.keyword}</strong> on ${where}.</li>
+<li>Within a few minutes you'll get a DM with your link (check Message requests too).</li>
+<li>Open it from the DM and it's yours.</li></ul></div>
+<p class="source">Already got the DM? Open the link from the message itself; it unlocks this page on your phone.</p>
+</div></body></html>`;
+  return new Response(html, {
+    status: 403,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+  });
+}
+
+const IG_MAX_DMS_PER_RUN = 12; // keeps bursts small; the rest wait for the next run (3 min)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function igGet(env, path, params) {
   const qs = new URLSearchParams(params || {}).toString();
@@ -82,6 +276,7 @@ function igMatchKeyword(text) {
 async function runCommentDMs(env, opts) {
   const dry = !!(opts && opts.dry);
   const report = [];
+  let sent = 0;
   if (!env.IG_ACCESS_TOKEN) return { error: "no token" };
   const media = await igGet(env, IG_USER_ID + "/media", { fields: "id,timestamp,comments_count", limit: IG_RECENT_POSTS });
   if (!media.data) {
@@ -103,10 +298,13 @@ async function runCommentDMs(env, opts) {
       const handled = ((c.replies && c.replies.data) || []).some((r) => r.username === IG_USERNAME);
       if (handled) continue;
       if (dry) { report.push({ comment: c.id, keyword: kw, would_dm: true }); continue; }
+      if (sent >= IG_MAX_DMS_PER_RUN) return { checked: media.data.length, report, capped: true };
+      if (sent > 0) await sleep(2500 + (parseInt(String(c.id).slice(-3), 10) % 4000)); // 2.5–6.5 s apart
+      sent++;
 
       const dm = await igPost(env, IG_USER_ID + "/messages", {
         recipient: { comment_id: c.id },
-        message: { text: IG_KEYWORDS[kw] },
+        message: { text: await igDmText(env, IG_KEYWORDS[kw], c.id) },
       });
       const errMsg = (dm.data && dm.data.error && dm.data.error.message) || "";
       // Already privately replied (e.g. a previous run died before the public reply): still mark it.
@@ -115,7 +313,8 @@ async function runCommentDMs(env, opts) {
         report.push({ comment: c.id, dm_error: errMsg.slice(0, 200) });
         continue; // retry on the next run
       }
-      const pub = await igPost(env, c.id + "/replies", { message: IG_PUBLIC_REPLY });
+      await sleep(1500);
+      const pub = await igPost(env, c.id + "/replies", { message: igPick(IG_PUBLIC_REPLIES, c.id, "public") });
       console.log("IG DM sent", c.id, kw, "public reply", pub.ok);
       report.push({ comment: c.id, keyword: kw, sent: true, public_reply: pub.ok });
     }
@@ -545,6 +744,8 @@ async function health(env) {
       checks.instagram = "unreachable";
     }
   }
+
+  checks.free_gate = env.FREE_LINK_SECRET ? "on" : "off"; // informational
 
   const ok = checks.brevo === "ok" && checks.razorpay_key === "ok";
   const body = { ok, checks, ts: new Date().toISOString() };

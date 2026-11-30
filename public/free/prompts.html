@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script src="/pixel.js"></script>
+<script src="/clarity.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>The Meta Ads Prompt Pack — Operator's Playbook</title>
+<meta name="description" content="Five AI prompts that do real work on your Meta ad account, plus how to export the data they need." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E8893A'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/free/free.css" />
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/free/"><i>OP</i>Operator's Playbook</a>
+    <a class="all" href="/free/">All free resources &rarr;</a>
+  </div>
+
+  <p class="kicker">Free prompt pack</p>
+  <h1>The Meta Ads Prompt Pack</h1>
+  <p class="lede">"Why aren't my ads working?" gets you a generic answer, because you gave the AI nothing to work with. These five prompts give it your numbers and one clear job each.</p>
+
+  <div class="card accent">
+    <h3>How to use them</h3>
+    <p>Works in Claude, ChatGPT or Gemini. Replace anything in <strong>[square brackets]</strong> with your own details, and paste or attach the data the prompt asks for. One prompt per chat works best.</p>
+  </div>
+
+  <h2><span class="n">0</span>First, export the right report</h2>
+  <p>Prompt 1 needs your numbers. In Ads Manager:</p>
+  <ul class="list steps">
+    <li>Set the date range to the <strong>last 30 days</strong>.</li>
+    <li>Open the <strong>Ads</strong> tab, so every row is one ad.</li>
+    <li>Click <strong>Breakdown</strong> → <strong>By delivery</strong> → <strong>Placement</strong>.</li>
+    <li>Make sure the columns include spend, impressions, CPM, link clicks, CTR, purchases and cost per purchase.</li>
+    <li>Click <strong>Reports</strong> → <strong>Export table data</strong> and download the .csv. Attach that file to the chat.</li>
+  </ul>
+  <p class="source">Menu names move around between Ads Manager updates; if one isn't where it says, look for the same word nearby.</p>
+
+  <h2><span class="n">1</span>The Account Autopsy</h2>
+  <p>Finds where money went without sales.</p>
+  <div class="prompt"><div id="p1">Act as a Meta ads analyst for an Indian D2C brand. I'm attaching my last 30 days from Ads Manager, at ad level, broken down by placement. Find where money went without purchases: placements, ads or audiences with high spend and no sales. For each one, give me the amount, the likely cause and the one change to make. Don't suggest edits that restart learning unless the saving is worth it.</div><button class="copy" data-copy="p1">Copy</button></div>
+
+  <h2><span class="n">2</span>The Copy Detector</h2>
+  <p>Tells you how many genuinely different ads you're running.</p>
+  <div class="prompt"><div id="p2">Here are all my live ads: the hook, the visual and the offer for each. [paste them, or attach screenshots] Group them the way Meta's ad system would: same idea, same person on screen, same format counts as one ad. Tell me how many genuinely different ads I'm running. Then give me 3 new concepts, each with a different reason to buy, a different person or setting, or a different format.</div><button class="copy" data-copy="p2">Copy</button></div>
+
+  <h2><span class="n">3</span>The Break-even Number</h2>
+  <p>Works out what you can actually afford to pay Meta.</p>
+  <div class="prompt"><div id="p3">My product sells for ₹[price]. Product cost ₹[x], shipping ₹[x], payment fees [x]%, COD orders [x]% of all orders, RTO rate [x]% of COD orders. Work out my real profit per delivered order, the most I can pay Meta per purchase, and the ROAS I need to break even. Show the maths step by step so I can check it.</div><button class="copy" data-copy="p3">Copy</button></div>
+
+  <h2><span class="n">4</span>The Review Miner</h2>
+  <p>Turns what customers already said into hooks.</p>
+  <div class="prompt"><div id="p4">Here are 30 customer reviews and 10 complaints. [paste them] Pull out the exact words customers use, the problem they had before buying and the moment they decided. Turn them into 10 ad hooks, each built on a different reason to buy. Use the customers' words, not marketing words.</div><button class="copy" data-copy="p4">Copy</button></div>
+
+  <h2><span class="n">5</span>The Page Leak Finder</h2>
+  <p>Finds why people tap your ad and then leave.</p>
+  <div class="prompt"><div id="p5">Here is my ad and my product page. [paste the text or attach screenshots of both] Read them as someone on a phone who just tapped the ad. Does the first screen keep the ad's promise? List everything that would make you leave before adding to cart, worst first.</div><button class="copy" data-copy="p5">Copy</button></div>
+
+  <div class="card">
+    <h3>Before you act on an answer</h3>
+    <p>AI is good at spotting patterns in a table and bad at knowing your business. Check any number it gives you against Ads Manager, and change one thing at a time so you can tell what worked.</p>
+  </div>
+
+  <div class="sub">
+    <h3>Want the next one?</h3>
+    <p>One free resource like this every week or so. No spam; unsubscribe anytime.</p>
+    <form id="sub-form" data-slug="prompts">
+      <input type="email" name="email" placeholder="you@email.com" autocomplete="email" data-clarity-mask="true" required aria-label="Email" />
+      <button class="go" type="submit">Send me the next one</button>
+    </form>
+    <p class="msg" id="sub-msg" aria-live="polite"></p>
+  </div>
+
+  <footer>
+    Made by <a href="https://www.instagram.com/operators.playbook/">@operators.playbook</a>.
+    The full step-by-step course is <a href="/">Operator's Playbook</a>.
+  </footer>
+</div>
+<script src="/free/free.js"></script>
+</body>
+</html>
