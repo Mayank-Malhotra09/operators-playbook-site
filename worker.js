@@ -29,7 +29,92 @@ export default {
     // Everything else: serve the static site.
     return env.ASSETS.fetch(request);
   },
+
+  // Cron (see wrangler.jsonc "triggers"): Instagram comment keyword → DM.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runCommentDMs(env));
+  },
 };
+
+// ---------- Instagram comment-to-DM (cron) ----------
+// Someone comments a keyword on an @operators.playbook post → we send them ONE private reply
+// (Instagram allows exactly one per comment, within 7 days) with the free resource link, then
+// reply publicly "Sent" on the comment. That public reply is also the "already handled" marker,
+// so no database is needed: a comment that already has a reply from us is skipped.
+// Needs the Worker secret IG_ACCESS_TOKEN (the Facebook user token from the project .env).
+// Without it the job does nothing.
+const IG_USER_ID = "17841421941722747";
+const IG_USERNAME = "operators.playbook";
+const IG_GRAPH = "https://graph.facebook.com/v21.0/";
+const IG_LOOKBACK_DAYS = 14; // only posts from the last 14 days are checked
+const IG_COMMENT_MAX_AGE_MS = 6.5 * 24 * 3600 * 1000; // private replies close at 7 days
+
+// Keyword → DM text. Keywords are matched as whole words, case-insensitive.
+// Add one entry per free resource when its post goes out.
+const IG_KEYWORDS = {
+  DMTEST: "Test from Operator's Playbook: the comment-to-DM automation is working. https://operatorsplaybook.com/",
+};
+const IG_PUBLIC_REPLY = "Sent 📩 Check your DMs (it may be under Message requests).";
+
+async function igGet(env, path, params) {
+  const qs = new URLSearchParams(params || {}).toString();
+  const r = await fetch(IG_GRAPH + path + (qs ? "?" + qs : ""), {
+    headers: { Authorization: "Bearer " + env.IG_ACCESS_TOKEN },
+  });
+  return r.json();
+}
+
+async function igPost(env, path, body) {
+  const r = await fetch(IG_GRAPH + path, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + env.IG_ACCESS_TOKEN, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return { ok: r.ok, data: await r.json().catch(() => ({})) };
+}
+
+function igMatchKeyword(text) {
+  const words = String(text || "").toUpperCase().match(/[A-Z0-9]+/g) || [];
+  return words.find((w) => Object.prototype.hasOwnProperty.call(IG_KEYWORDS, w)) || null;
+}
+
+async function runCommentDMs(env) {
+  if (!env.IG_ACCESS_TOKEN) return;
+  const since = Date.now() - IG_LOOKBACK_DAYS * 24 * 3600 * 1000;
+  const media = await igGet(env, IG_USER_ID + "/media", { fields: "id,timestamp,comments_count", limit: "20" });
+  if (!media.data) {
+    console.log("IG media error", JSON.stringify(media).slice(0, 300));
+    return;
+  }
+  for (const m of media.data) {
+    if (Date.parse(m.timestamp) < since || !m.comments_count) continue;
+    const comments = await igGet(env, m.id + "/comments", {
+      fields: "id,text,username,timestamp,replies{username}",
+      limit: "50",
+    });
+    for (const c of comments.data || []) {
+      if (c.username === IG_USERNAME) continue;
+      if (Date.now() - Date.parse(c.timestamp) > IG_COMMENT_MAX_AGE_MS) continue;
+      const kw = igMatchKeyword(c.text);
+      if (!kw) continue;
+      const handled = ((c.replies && c.replies.data) || []).some((r) => r.username === IG_USERNAME);
+      if (handled) continue;
+
+      const dm = await igPost(env, IG_USER_ID + "/messages", {
+        recipient: { comment_id: c.id },
+        message: { text: IG_KEYWORDS[kw] },
+      });
+      const errMsg = (dm.data && dm.data.error && dm.data.error.message) || "";
+      // Already privately replied (e.g. a previous run died before the public reply): still mark it.
+      if (!dm.ok && !/already|only one/i.test(errMsg)) {
+        console.log("IG DM failed", c.id, kw, errMsg.slice(0, 200));
+        continue; // retry on the next run
+      }
+      const pub = await igPost(env, c.id + "/replies", { message: IG_PUBLIC_REPLY });
+      console.log("IG DM sent", c.id, kw, "public reply", pub.ok);
+    }
+  }
+}
 
 // ---------- POST /api/create-order ----------
 async function createOrder(env) {

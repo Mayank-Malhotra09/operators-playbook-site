@@ -8,5 +8,9 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
+  },
+  // Instagram comment-to-DM job (worker.js → scheduled → runCommentDMs), every 3 minutes.
+  "triggers": {
+    "crons": ["*/3 * * * *"]
   }
 }
