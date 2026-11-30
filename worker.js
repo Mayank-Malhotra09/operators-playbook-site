@@ -46,7 +46,7 @@ export default {
 const IG_USER_ID = "17841421941722747";
 const IG_USERNAME = "operators.playbook";
 const IG_GRAPH = "https://graph.facebook.com/v21.0/";
-const IG_LOOKBACK_DAYS = 14; // only posts from the last 14 days are checked
+const IG_RECENT_POSTS = "10"; // the 10 newest posts are checked, whatever their age
 const IG_COMMENT_MAX_AGE_MS = 6.5 * 24 * 3600 * 1000; // private replies close at 7 days
 
 // Keyword → DM text. Keywords are matched as whole words, case-insensitive.
@@ -80,14 +80,13 @@ function igMatchKeyword(text) {
 
 async function runCommentDMs(env) {
   if (!env.IG_ACCESS_TOKEN) return;
-  const since = Date.now() - IG_LOOKBACK_DAYS * 24 * 3600 * 1000;
-  const media = await igGet(env, IG_USER_ID + "/media", { fields: "id,timestamp,comments_count", limit: "20" });
+  const media = await igGet(env, IG_USER_ID + "/media", { fields: "id,timestamp,comments_count", limit: IG_RECENT_POSTS });
   if (!media.data) {
     console.log("IG media error", JSON.stringify(media).slice(0, 300));
     return;
   }
   for (const m of media.data) {
-    if (Date.parse(m.timestamp) < since || !m.comments_count) continue;
+    if (!m.comments_count) continue;
     const comments = await igGet(env, m.id + "/comments", {
       fields: "id,text,username,timestamp,replies{username}",
       limit: "50",
