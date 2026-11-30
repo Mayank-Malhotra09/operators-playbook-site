@@ -22,10 +22,6 @@ export default {
     if (url.pathname === "/api/lead" && request.method === "POST") {
       return handleLead(request, env);
     }
-    if (url.pathname === "/api/ig-dm-check") {
-      // TEMPORARY diagnostic: runs the comment-to-DM job WITHOUT sending anything.
-      return json(await runCommentDMs(env, { dry: true }), 200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-    }
     if (url.pathname === "/api/health") {
       return health(env);
     }
@@ -56,7 +52,6 @@ const IG_COMMENT_MAX_AGE_MS = 6.5 * 24 * 3600 * 1000; // private replies close a
 // Keyword → DM text. Keywords are matched as whole words, case-insensitive.
 // Add one entry per free resource when its post goes out.
 const IG_KEYWORDS = {
-  DMTEST: "Test from Operator's Playbook: the comment-to-DM automation is working. https://operatorsplaybook.com/",
 };
 const IG_PUBLIC_REPLY = "Sent 📩 Check your DMs (it may be under Message requests).";
 
