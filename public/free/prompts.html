@@ -28,10 +28,25 @@
   <div class="card accent">
     <h3>How to use them</h3>
     <p>Works in Claude, ChatGPT or Gemini. Replace anything in <strong>[square brackets]</strong> with your own details, and paste or attach the data the prompt asks for. One prompt per chat works best.</p>
+    <p>Two things to know: connect your ad account with the <strong>Meta Ads MCP</strong> (step 0) so the AI reads your real numbers, and use <strong>Gemini</strong> whenever the AI has to look at video ads; Claude and ChatGPT can't watch video.</p>
   </div>
 
-  <h2><span class="n">0</span>First, export the right report</h2>
-  <p>Prompt 1 needs your numbers. In Ads Manager:</p>
+  <h2><span class="n">0</span>Give the AI your numbers</h2>
+  <p>Prompts 1 and 2 need your real ad data. Two ways to give it.</p>
+
+  <div class="card accent">
+    <h3>Option A (best): connect your ad account with the Meta Ads MCP</h3>
+    <p>Meta has an official MCP server that lets an AI app read your ad account directly. No exporting, and the AI can pull any date range or breakdown you ask for.</p>
+    <ul class="list steps">
+      <li>In Claude, open <strong>Settings → Connectors</strong> and add a custom connector with this URL: <strong>https://mcp.facebook.com/ads</strong></li>
+      <li>Meta opens its own sign-in screen. Approve it and pick the Business Manager whose ad accounts the AI may see.</li>
+      <li>Start your chat with: <em>"Use the Meta Ads connector. Only read data, don't change anything."</em> Then paste the prompt.</li>
+    </ul>
+    <p class="source">Other AI apps that support MCP connectors can use the same URL. The connector can also edit campaigns, so keep the "only read" instruction and approve nothing you didn't ask for. Source: Meta for Developers, Ads MCP server.</p>
+  </div>
+
+  <h3 style="margin:26px 0 8px;font-size:1.05rem">Option B: export the report yourself</h3>
+  <p>No connector? In Ads Manager:</p>
   <ul class="list steps">
     <li>Set the date range to the <strong>last 30 days</strong>.</li>
     <li>Open the <strong>Ads</strong> tab, so every row is one ad.</li>
@@ -43,10 +58,14 @@
 
   <h2><span class="n">1</span>The Account Autopsy</h2>
   <p>Finds where money went without sales.</p>
-  <div class="prompt"><div id="p1">Act as a Meta ads analyst for an Indian D2C brand. I'm attaching my last 30 days from Ads Manager, at ad level, broken down by placement. Find where money went without purchases: placements, ads or audiences with high spend and no sales. For each one, give me the amount, the likely cause and the one change to make. Don't suggest edits that restart learning unless the saving is worth it.</div><button class="copy" data-copy="p1">Copy</button></div>
+  <div class="prompt"><div id="p1">Act as a Meta ads analyst for an Indian D2C brand. I'm attaching my last 30 days from Ads Manager [or: pull them with the Meta Ads connector], at ad level, broken down by placement. Find where money went without purchases: placements, ads or audiences with high spend and no sales. For each one, give me the amount, the likely cause and the one change to make. Don't suggest edits that restart learning unless the saving is worth it.</div><button class="copy" data-copy="p1">Copy</button></div>
 
   <h2><span class="n">2</span>The Copy Detector</h2>
   <p>Tells you how many genuinely different ads you're running.</p>
+  <div class="card">
+    <h3>Video ads? Use Gemini for this one</h3>
+    <p>Of the three, <strong>only Gemini can watch a video</strong>. Claude and ChatGPT can't see video files, so they'd judge your video ads from the caption alone. Upload the video files to Gemini, or, in Claude or ChatGPT, attach a screenshot of each ad's first frame plus its script.</p>
+  </div>
   <div class="prompt"><div id="p2">Here are all my live ads: the hook, the visual and the offer for each. [paste them, or attach screenshots] Group them the way Meta's ad system would: same idea, same person on screen, same format counts as one ad. Tell me how many genuinely different ads I'm running. Then give me 3 new concepts, each with a different reason to buy, a different person or setting, or a different format.</div><button class="copy" data-copy="p2">Copy</button></div>
 
   <h2><span class="n">3</span>The Break-even Number</h2>
