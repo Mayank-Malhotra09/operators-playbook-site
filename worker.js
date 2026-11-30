@@ -22,9 +22,6 @@ export default {
     if (url.pathname === "/api/lead" && request.method === "POST") {
       return handleLead(request, env);
     }
-    if (url.pathname.startsWith("/free/")) {
-      return handleFree(request, env, url);
-    }
     if (url.pathname === "/api/health") {
       return health(env);
     }
@@ -52,8 +49,8 @@ const IG_GRAPH = "https://graph.facebook.com/v21.0/";
 const IG_RECENT_POSTS = "10"; // the 10 newest posts are checked, whatever their age
 const IG_COMMENT_MAX_AGE_MS = 6.5 * 24 * 3600 * 1000; // private replies close at 7 days
 
-// Free resources. Each page lives at /free/<slug> and only opens through the signed link in the DM
-// (see handleFree). keyword = the comment word (whole word, case-insensitive).
+// Free resources. Each page lives at /free/<slug>: unlisted (no link from the site, noindex), sent in
+// the DM. keyword = the comment word (whole word, case-insensitive).
 // post = the Instagram post to comment on (shown on the locked page); null = "our latest post".
 const FREE = {
   different: {
@@ -161,91 +158,15 @@ function igPick(list, key, salt) {
   return list[(h >>> 0) % list.length];
 }
 
-// Signed, comment-specific link: /free/<slug>?t=<commentId>.<sig>
-async function freeLink(env, slug, commentId) {
-  const base = "https://operatorsplaybook.com/free/" + slug;
-  if (!env.FREE_LINK_SECRET) return base; // gate off until the secret exists
-  const sig = (await hmacSha256Hex(env.FREE_LINK_SECRET, slug + "|" + commentId)).slice(0, 24);
-  return base + "?t=" + encodeURIComponent(commentId) + "." + sig;
+// Plain link. Pages are unlisted (not linked from the site, noindex), not locked.
+async function freeLink(env, slug) {
+  return "https://operatorsplaybook.com/free/" + slug;
 }
 
 async function igDmText(env, slug, commentId) {
   const f = FREE[slug];
   return igPick(f.intros, commentId, "intro") + "\n" + (await freeLink(env, slug, commentId)) +
     "\n\n" + igPick(IG_FOLLOW_LINES, commentId, "follow");
-}
-
-// ---------- /free/<slug>: only through the DM link ----------
-// The DM link carries ?t=<commentId>.<sig>. A valid one sets a cookie for that resource and
-// redirects to the clean URL; later visits pass on the cookie. Anyone else gets the locked page
-// ("comment KEYWORD on the post"). /free/ (the index), free.css and free.js stay public.
-// Needs the Worker secret FREE_LINK_SECRET; without it the pages are open (gate off).
-const FREE_COOKIE_MAX_AGE = 365 * 24 * 3600;
-
-async function handleFree(request, env, url) {
-  const path = url.pathname;
-  if (path === "/free/" || path === "/free/index.html" || /^\/free\/free\.(css|js)$/.test(path)) {
-    return env.ASSETS.fetch(request);
-  }
-  const slug = path.replace(/^\/free\//, "").replace(/(\.html|\/)$/, "");
-  const f = FREE[slug];
-  if (!f || !env.FREE_LINK_SECRET) return env.ASSETS.fetch(request);
-
-  const cookieName = "opf_" + slug;
-  const cookieVal = (await hmacSha256Hex(env.FREE_LINK_SECRET, "cookie|" + slug)).slice(0, 32);
-  const cookies = Object.fromEntries((request.headers.get("Cookie") || "").split(/;\s*/).filter(Boolean)
-    .map((c) => [c.slice(0, c.indexOf("=")), c.slice(c.indexOf("=") + 1)]));
-
-  const t = url.searchParams.get("t");
-  if (t) {
-    const dot = t.lastIndexOf(".");
-    const cid = t.slice(0, dot), sig = t.slice(dot + 1);
-    const want = (await hmacSha256Hex(env.FREE_LINK_SECRET, slug + "|" + cid)).slice(0, 24);
-    if (dot > 0 && sig === want) {
-      return new Response(null, {
-        status: 302,
-        headers: {
-          Location: "/free/" + slug,
-          "Set-Cookie": `${cookieName}=${cookieVal}; Path=/free; Max-Age=${FREE_COOKIE_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`,
-          "Cache-Control": "no-store",
-        },
-      });
-    }
-  }
-
-  if (cookies[cookieName] === cookieVal) {
-    const asset = await env.ASSETS.fetch(new Request(url.origin + "/free/" + slug, request));
-    const res = new Response(asset.body, asset);
-    res.headers.set("Cache-Control", "private, no-store");
-    res.headers.set("X-Robots-Tag", "noindex");
-    return res;
-  }
-  return lockedPage(f);
-}
-
-function lockedPage(f) {
-  const where = f.post
-    ? `<a href="${f.post}">this post</a>`
-    : `our latest post on <a href="https://www.instagram.com/operators.playbook/">@operators.playbook</a>`;
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="robots" content="noindex" />
-<title>${f.title} — Operator's Playbook</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/free/free.css" /></head><body><div class="wrap">
-<div class="top"><a class="brand" href="/free/"><i>OP</i>Operator's Playbook</a><a class="all" href="/free/">All free resources &rarr;</a></div>
-<p class="kicker">Free, for commenters</p><h1>${f.title}</h1>
-<p class="lede">This one is free, and it comes straight to your Instagram DMs.</p>
-<div class="card accent"><h3>How to get it</h3>
-<ul class="list steps"><li>Comment <strong>${f.keyword}</strong> on ${where}.</li>
-<li>Within a few minutes you'll get a DM with your link (check Message requests too).</li>
-<li>Open it from the DM and it's yours.</li></ul></div>
-<p class="source">Already got the DM? Open the link from the message itself; it unlocks this page on your phone.</p>
-</div></body></html>`;
-  return new Response(html, {
-    status: 403,
-    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
-  });
 }
 
 const IG_MAX_DMS_PER_RUN = 12; // keeps bursts small; the rest wait for the next run (3 min)
@@ -744,8 +665,6 @@ async function health(env) {
       checks.instagram = "unreachable";
     }
   }
-
-  checks.free_gate = env.FREE_LINK_SECRET ? "on" : "off"; // informational
 
   const ok = checks.brevo === "ok" && checks.razorpay_key === "ok";
   const body = { ok, checks, ts: new Date().toISOString() };
