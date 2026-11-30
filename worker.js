@@ -22,6 +22,10 @@ export default {
     if (url.pathname === "/api/lead" && request.method === "POST") {
       return handleLead(request, env);
     }
+    if (url.pathname === "/api/ig-dm-check") {
+      // TEMPORARY diagnostic: runs the comment-to-DM job WITHOUT sending anything.
+      return json(await runCommentDMs(env, { dry: true }), 200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    }
     if (url.pathname === "/api/health") {
       return health(env);
     }
@@ -78,12 +82,14 @@ function igMatchKeyword(text) {
   return words.find((w) => Object.prototype.hasOwnProperty.call(IG_KEYWORDS, w)) || null;
 }
 
-async function runCommentDMs(env) {
-  if (!env.IG_ACCESS_TOKEN) return;
+async function runCommentDMs(env, opts) {
+  const dry = !!(opts && opts.dry);
+  const report = [];
+  if (!env.IG_ACCESS_TOKEN) return { error: "no token" };
   const media = await igGet(env, IG_USER_ID + "/media", { fields: "id,timestamp,comments_count", limit: IG_RECENT_POSTS });
   if (!media.data) {
     console.log("IG media error", JSON.stringify(media).slice(0, 300));
-    return;
+    return { error: "media", detail: JSON.stringify(media).slice(0, 300) };
   }
   for (const m of media.data) {
     if (!m.comments_count) continue;
@@ -91,6 +97,7 @@ async function runCommentDMs(env) {
       fields: "id,text,username,timestamp,replies{username}",
       limit: "50",
     });
+    if (!comments.data) report.push({ media: m.id, error: JSON.stringify(comments).slice(0, 300) });
     for (const c of comments.data || []) {
       if (c.username === IG_USERNAME) continue;
       if (Date.now() - Date.parse(c.timestamp) > IG_COMMENT_MAX_AGE_MS) continue;
@@ -98,6 +105,7 @@ async function runCommentDMs(env) {
       if (!kw) continue;
       const handled = ((c.replies && c.replies.data) || []).some((r) => r.username === IG_USERNAME);
       if (handled) continue;
+      if (dry) { report.push({ comment: c.id, keyword: kw, would_dm: true }); continue; }
 
       const dm = await igPost(env, IG_USER_ID + "/messages", {
         recipient: { comment_id: c.id },
@@ -107,12 +115,15 @@ async function runCommentDMs(env) {
       // Already privately replied (e.g. a previous run died before the public reply): still mark it.
       if (!dm.ok && !/already|only one/i.test(errMsg)) {
         console.log("IG DM failed", c.id, kw, errMsg.slice(0, 200));
+        report.push({ comment: c.id, dm_error: errMsg.slice(0, 200) });
         continue; // retry on the next run
       }
       const pub = await igPost(env, c.id + "/replies", { message: IG_PUBLIC_REPLY });
       console.log("IG DM sent", c.id, kw, "public reply", pub.ok);
+      report.push({ comment: c.id, keyword: kw, sent: true, public_reply: pub.ok });
     }
   }
+  return { checked: media.data.length, report };
 }
 
 // ---------- POST /api/create-order ----------
