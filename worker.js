@@ -79,6 +79,19 @@ const FREE = {
       "The Prompt Pack, with copy buttons 👇",
     ],
   },
+  learning: {
+    keyword: "RESET", // R03 (5 Dec 2026)
+    title: "The learning reset checklist",
+    post: null,
+    intros: [
+      "Here's your learning reset checklist 👇",
+      "Your checklist is ready 👇",
+      "As promised, the edits that restart learning:",
+      "Here you go, the learning reset checklist:",
+      "Thanks for commenting! Here's the checklist:",
+      "Open this before your next edit 👇",
+    ],
+  },
 };
 const IG_KEYWORDS = Object.fromEntries(Object.entries(FREE).map(([slug, f]) => [f.keyword, slug]));
 
