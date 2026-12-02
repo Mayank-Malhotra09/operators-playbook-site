@@ -579,12 +579,15 @@ async function handleLead(request, env) {
     // would silently never fire for anyone who goes straight to buy.
     // The attribute is still written: it drives segmentation and reporting.
     // Free resource pages (/free/...) send source "free-<slug>". Those sign-ups must NOT join
-    // Leads (that starts the course nurture): they go to BREVO_FREE_LIST_ID, or, until that list
-    // exists, are saved as contacts with no list.
+    // Leads (that starts the course nurture): they go to BREVO_FREE_LIST_ID ("Free
+    // resources", list 8).
     const fromFree = !!(data && typeof data.source === "string" && data.source.startsWith("free-"));
     const lists = [];
     if (fromFree) {
-      if (env.BREVO_FREE_LIST_ID) lists.push(parseInt(env.BREVO_FREE_LIST_ID, 10));
+      // Digits only: on 2 Dec 2026 a non-numeric value here made Brevo reject every free sign-up
+      // (listIds [NaN] -> 400 invalid_parameter). 8 = the "Free resources" list.
+      const m = String(env.BREVO_FREE_LIST_ID || "").match(/^\s*#?\s*(\d{1,6})\s*$/);
+      lists.push(m ? parseInt(m[1], 10) : 8);
     } else if (env.BREVO_LEADS_LIST_ID) lists.push(parseInt(env.BREVO_LEADS_LIST_ID, 10));
     if (fromCheckout && env.BREVO_CHECKOUT_LIST_ID) {
       lists.push(parseInt(env.BREVO_CHECKOUT_LIST_ID, 10));
