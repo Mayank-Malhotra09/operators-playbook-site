@@ -615,7 +615,11 @@ async function handleLead(request, env) {
           if (!t2.includes("duplicate_parameter")) return json({ error: "Could not sign you up. Please try again." }, 500, headers);
         }
       } else if (!t.includes("duplicate_parameter")) {
-        return json({ error: "Could not sign you up. Please try again." }, 500, headers);
+        // Brevo's status and short code only (never its message: that can contain an IP address).
+        let code = "";
+        try { code = String(JSON.parse(t).code || "").replace(/[^a-z_]/gi, "").slice(0, 40); } catch {}
+        console.log("Brevo contact error", r.status, t.slice(0, 300));
+        return json({ error: "Could not sign you up. Please try again.", upstream: r.status + " " + code }, 500, headers);
       }
     }
   } catch (e) {
