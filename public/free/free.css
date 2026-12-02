@@ -82,6 +82,10 @@ ul.steps li::before { counter-increment: s; content: counter(s); background: var
 footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
 footer a { color: var(--muted); }
 
-/* email first (resource pages): until sign-up only the title, intro and the form show */
-html.gated .wrap > .lede ~ *:not(.gate):not(footer) { display: none; }
-.sub.gate { margin-top: 8px; border-color: var(--accent); }
+/* email first (resource pages): a pop-up over the blurred page until sign-up */
+html.gated, html.gated body { overflow: hidden; height: 100%; }
+html.gated .wrap { filter: blur(9px); pointer-events: none; user-select: none; }
+.gate-ov { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(10,10,8,.66); overflow-y: auto; }
+.gate-ov .sub { margin: auto; width: 100%; max-width: 420px; border-color: var(--accent); box-shadow: 0 30px 80px rgba(0,0,0,.5); outline: none; }
+.gate-ov .sub input, .gate-ov .sub .go { flex: 1 1 100%; }

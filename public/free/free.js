@@ -1,6 +1,6 @@
 // Free resource pages: email-first gate, copy buttons and the email box.
 // Resource pages start with <html class="gated"> (inline head script) unless this browser has already
-// signed up. The email box then moves to the top; a successful sign-up opens the page and is remembered,
+// signed up. The email box then becomes a pop-up over the blurred page; signing up opens it and is remembered,
 // so the other resources open straight away. This is a friendly gate, not security.
 // The email goes to /api/lead with source "free-<slug>" (kept apart from the Chapter 1 leads).
 // If our sign-up service is down, the page opens anyway: people were promised the resource.
@@ -31,19 +31,29 @@
   if (isResource && !gated) { box.remove(); return; } // already signed up on this browser
 
   if (gated) {
-    var lede = document.querySelector(".wrap > .lede");
-    box.classList.add("gate");
-    box.querySelector("h3").textContent = "Enter your email to open it";
+    var wrap = document.querySelector(".wrap");
+    var ov = document.createElement("div");
+    ov.className = "gate-ov";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-labelledby", "gate-title");
+    box.tabIndex = -1;
+    box.querySelector("h3").id = "gate-title";
+    box.querySelector("h3").textContent = document.querySelector("h1").textContent;
     box.querySelector("p").innerHTML =
-      'It opens right here, straight away. We\'ll also email you new free resources. Unsubscribe anytime. <a href="/privacy">Privacy</a>';
+      'Enter your email and it opens right here, straight away. We\'ll also email you new free resources. Unsubscribe anytime. <a href="/privacy">Privacy</a>';
     form.querySelector("button").textContent = "Open it";
-    lede.parentNode.insertBefore(box, lede.nextSibling);
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    wrap.inert = true;
+    box.focus();
   }
 
   function open(remember) {
     if (remember) { try { localStorage.setItem("opf_email", "1"); } catch (e) {} }
     root.classList.remove("gated");
-    box.remove();
+    wrap.inert = false;
+    ov.remove();
     window.scrollTo(0, 0);
   }
 
