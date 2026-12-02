@@ -81,3 +81,7 @@ ul.steps li::before { counter-increment: s; content: counter(s); background: var
 
 footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
 footer a { color: var(--muted); }
+
+/* email first (resource pages): until sign-up only the title, intro and the form show */
+html.gated .wrap > .lede ~ *:not(.gate):not(footer) { display: none; }
+.sub.gate { margin-top: 8px; border-color: var(--accent); }

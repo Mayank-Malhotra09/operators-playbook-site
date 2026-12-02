@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/free/free.css" />
+<script>/* email first: hide the content until this browser has signed up (see free.js) */
+try{if(localStorage.getItem("opf_email")!=="1")document.documentElement.classList.add("gated")}catch(e){document.documentElement.classList.add("gated")}</script>
 </head>
 <body>
 <div class="wrap">
@@ -106,6 +108,6 @@
     The full step-by-step course is <a href="/">Operator's Playbook</a>.
   </footer>
 </div>
-<script src="/free/free.js"></script>
+<script src="/free/free.js" onerror="document.documentElement.classList.remove('gated')"></script>
 </body>
 </html>
