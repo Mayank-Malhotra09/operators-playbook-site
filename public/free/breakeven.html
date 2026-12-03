@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script src="/pixel.js"></script>
+<script src="/clarity.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>The break-even calculator — Operator's Playbook</title>
+<meta name="description" content="Break-even ROAS and daily Meta ads budget for Indian brands, with COD, RTO, shipping and GST included." />
+<meta property="og:title" content="The break-even calculator" />
+<meta property="og:description" content="The most you can pay Meta for a sale, with COD and RTO included." />
+<meta property="og:url" content="https://operatorsplaybook.com/free/breakeven" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E8893A'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/free/free.css" />
+<script>/* email first: hide the content until this browser has signed up (see free.js) */
+try{if(localStorage.getItem("opf_email")!=="1")document.documentElement.classList.add("gated")}catch(e){document.documentElement.classList.add("gated")}</script>
+<style>
+.calc { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; align-items: end; }
+.calc label { display: block; font-size: 14px; line-height: 1.35; color: var(--ink-soft); }
+.calc .in { display: flex; align-items: center; margin-top: 6px; background: var(--paper); border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; }
+.calc .in:focus-within { outline: 2px solid var(--accent); border-color: var(--accent); }
+.calc .in span { color: var(--muted); }
+.calc input { width: 100%; min-width: 0; background: none; border: 0; outline: 0; padding: 12px 6px; color: var(--ink); font: 600 17px var(--sans); }
+.out { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
+.out small { display: block; font-size: 13.5px; line-height: 1.35; color: var(--ink-soft); }
+.out b { display: block; font: 600 clamp(1.9rem, 9vw, 2.6rem)/1.15 var(--serif); color: var(--accent); overflow-wrap: anywhere; }
+.rows { width: 100%; border-collapse: collapse; font-size: 15px; }
+.rows td { padding: 9px 0; border-top: 1px solid var(--border); color: var(--ink-soft); }
+.rows tr:first-child td { border-top: 0; }
+.rows td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rows tr.total td { font-weight: 700; color: var(--ink); }
+.verdict { margin: 16px 0 0; }
+.bad { color: var(--bad) !important; }
+details summary { cursor: pointer; color: var(--accent); font-size: 15px; font-weight: 600; margin-top: 18px; }
+details .calc { margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/free"><i>OP</i>Operator's Playbook</a>
+    <a class="all" href="/free">All free resources &rarr;</a>
+  </div>
+
+  <p class="kicker">Free calculator</p>
+  <h1>The break-even calculator</h1>
+  <p class="lede">The most you can pay Meta for one order, and the daily budget that follows from it. COD, RTO, shipping and GST included.</p>
+
+  <p>The numbers below are an example: an ₹899 T-shirt. Replace them with yours and everything updates.</p>
+
+  <h2><span class="n">1</span>Your product</h2>
+  <div class="card" data-clarity-mask="true">
+    <div class="calc">
+      <label for="price">Selling price (GST included)<span class="in"><span>₹</span><input id="price" type="number" inputmode="decimal" min="0" step="any" value="899" /></span></label>
+      <label for="gst">GST on your product<span class="in"><input id="gst" type="number" inputmode="decimal" min="0" max="100" step="any" value="5" /><span>%</span></span></label>
+      <label for="cost">Product + packaging cost<span class="in"><span>₹</span><input id="cost" type="number" inputmode="decimal" min="0" step="any" value="150" /></span></label>
+      <label for="ship">Shipping to the customer<span class="in"><span>₹</span><input id="ship" type="number" inputmode="decimal" min="0" step="any" value="50" /></span></label>
+      <label for="cod">COD orders, out of all orders<span class="in"><input id="cod" type="number" inputmode="decimal" min="0" max="100" step="any" value="60" /><span>%</span></span></label>
+      <label for="rto">COD orders that come back (RTO)<span class="in"><input id="rto" type="number" inputmode="decimal" min="0" max="100" step="any" value="25" /><span>%</span></span></label>
+      <label for="ret">Return shipping on an RTO<span class="in"><span>₹</span><input id="ret" type="number" inputmode="decimal" min="0" step="any" value="50" /></span></label>
+      <label for="fee">Payment fee on prepaid orders<span class="in"><input id="fee" type="number" inputmode="decimal" min="0" max="100" step="any" value="2" /><span>%</span></span></label>
+    </div>
+    <details>
+      <summary>More costs (optional)</summary>
+      <div class="calc">
+      <label for="codfee">COD fee per delivered COD order<span class="in"><span>₹</span><input id="codfee" type="number" inputmode="decimal" min="0" step="any" value="0" /></span></label>
+      <label for="lost">RTO stock you can't resell<span class="in"><input id="lost" type="number" inputmode="decimal" min="0" max="100" step="any" value="0" /><span>%</span></span></label>
+      <label for="other">Any other cost per order<span class="in"><span>₹</span><input id="other" type="number" inputmode="decimal" min="0" step="any" value="0" /></span></label>
+      </div>
+    </details>
+  </div>
+  <p class="source">RTO = return to origin: the courier couldn't deliver, so the parcel comes back to you. Enter your costs without GST if you claim it back.</p>
+
+  <h2><span class="n">2</span>Your break-even</h2>
+  <div class="card accent" aria-live="polite" data-clarity-mask="true">
+    <div class="out">
+      <div><small>Most you can pay Meta per order</small><b id="o-max"></b></div>
+      <div><small>Break-even ROAS in Ads Manager</small><b id="o-roas"></b></div>
+    </div>
+    <p class="verdict" id="o-simple"></p>
+  </div>
+  <div class="card" data-clarity-mask="true">
+    <h3>Where the money goes, on an average order placed</h3>
+    <table class="rows" id="rows"></table>
+  </div>
+  <p>Why per order <strong>placed</strong>? If your site fires the Purchase event when an order is placed, which is the usual setup, Ads Manager counts a COD order as a sale that same minute. If the parcel comes back a week later, that sale stays in your ROAS. So the break-even you compare with Ads Manager has to carry the RTO already.</p>
+
+  <h2><span class="n">3</span>Your daily budget</h2>
+  <p>Start from the sale, not the spend.</p>
+  <div class="card" data-clarity-mask="true">
+    <div class="calc">
+      <label for="target">What you want to pay Meta per order<span class="in"><span>₹</span><input id="target" type="number" inputmode="decimal" min="0" step="any" value="300" /></span></label>
+      <label for="sales">Orders you want per day<span class="in"><input id="sales" type="number" inputmode="decimal" min="0" step="any" value="20" /></span></label>
+    </div>
+  </div>
+  <div class="card accent" aria-live="polite" data-clarity-mask="true">
+    <div class="out">
+      <div><small>Daily budget</small><b id="b-day"></b></div>
+      <div><small>Left for you per order, after ads</small><b id="b-left"></b></div>
+    </div>
+    <p class="verdict" id="b-why"></p>
+  </div>
+  <p>The learning minimum is about 7 orders a day, because Meta says an ad set usually leaves the learning phase after about 50 results in a week. That's per ad set: two ad sets need twice as much.</p>
+
+  <div class="card">
+    <h3>Can't afford the minimum?</h3>
+    <p>Lower your cost target, if your page and offer can support it. Or optimise for an event that happens more often, like Add to cart, and move to Purchase once orders come in steadily. Meta will then look for people who add to cart, not people who buy, so expect weaker buyers for a while.</p>
+  </div>
+
+  <h2><span class="n">4</span>Three things to remember</h2>
+  <ul class="list steps">
+    <li><strong>Break-even is the floor, not the goal.</strong> At that ROAS you made nothing, and rent, salaries and your own time aren't in this maths unless you added them.</li>
+    <li><strong>GST on ads.</strong> Meta adds GST (18%) on top whenever it charges an Indian ad account. If you can't claim it back, divide the "most you can pay" number by 1.18.</li>
+    <li><strong>Check RTO by your own data.</strong> Use your courier panel's last 60 to 90 days, not a guess.</li>
+  </ul>
+
+  <p class="source">Sources: Meta Business Help Center, <a href="https://www.facebook.com/business/help/112167992830700">About the learning phase</a> and <a href="https://www.facebook.com/business/help/1273346946097087">About India's GST</a>. The rest is arithmetic on the numbers you type; they stay in your browser and aren't sent to us.</p>
+
+  <div class="sub">
+    <h3>Want the next one?</h3>
+    <p>One free resource like this every week or so. No spam; unsubscribe anytime.</p>
+    <form id="sub-form" data-slug="breakeven">
+      <input type="email" name="email" placeholder="you@email.com" autocomplete="email" data-clarity-mask="true" required aria-label="Email" />
+      <button class="go" type="submit">Send me the next one</button>
+    </form>
+    <p class="msg" id="sub-msg" aria-live="polite"></p>
+  </div>
+
+  <footer>
+    Made by <a href="https://www.instagram.com/operators.playbook/">@operators.playbook</a>.
+    The full step-by-step course is <a href="/">Operator's Playbook</a>.
+  </footer>
+</div>
+<script>
+(function () {
+  var ids = ["price","gst","cost","ship","cod","rto","ret","fee","codfee","lost","other","target","sales"];
+  var $ = function (id) { return document.getElementById(id); };
+  var rs = function (n) { n = Math.round(n); return (n < 0 ? "−₹" : "₹") + Math.abs(n).toLocaleString("en-IN"); };
+  function calc() {
+    var v = {};
+    ids.forEach(function (id) {
+      var n = Math.max(0, parseFloat($(id).value) || 0);
+      if ($(id).max) n = Math.min(n, +$(id).max);
+      v[id] = n;
+    });
+    var cod = v.cod / 100, back = cod * v.rto / 100, kept = 1 - back;
+    var tax = v.price - v.price / (1 + v.gst / 100);
+    var rows = [
+      ["Selling price", v.price],
+      ["Orders that come back (" + (Math.round(back * 1000) / 10) + "% of all orders)", -v.price * back],
+      ["GST you pass on", -tax * kept],
+      ["Product and packaging", -(v.cost * kept + v.cost * back * v.lost / 100)],
+      ["Shipping out", -v.ship],
+      ["Return shipping", -v.ret * back],
+      ["Payment and COD fees", -((1 - cod) * v.price * v.fee / 100 + (cod - back) * v.codfee)],
+    ];
+    if (v.other) rows.push(["Other costs", -v.other]);
+    var max = rows.reduce(function (s, r) { return s + r[1]; }, 0);
+    $("rows").innerHTML = rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + rs(r[1]) + "</td></tr>"; }).join("") +
+      '<tr class="total"><td>Left to pay for ads</td><td>' + rs(max) + "</td></tr>";
+    var ok = max >= 1 && v.price > 0;
+    $("o-max").textContent = ok ? rs(max) : "₹0";
+    // round UP so the number shown is never below true break-even
+    $("o-roas").textContent = ok ? (Math.ceil(v.price / max * 100 - 1e-9) / 100).toFixed(2) : "None";
+    var simple = v.price - v.cost - v.ship, p = $("o-simple");
+    p.className = "verdict" + (ok ? "" : " bad");
+    p.textContent = !ok ? "This product loses money before you spend a rupee on ads. Fix the price, the costs or the RTO first."
+      : simple > max + 1 ? "The quick maths (price minus product and shipping) says " + rs(simple) + " and a ROAS of " + (v.price / simple).toFixed(2) + ". COD, RTO, GST and fees take the other " + rs(simple - max) + "."
+      : "Above this ROAS you make money on each order. Below it, every order costs you.";
+    var want = v.target * v.sales, min = v.target * 7, day = Math.max(want, min), left = max - v.target;
+    $("b-day").textContent = rs(day);
+    $("b-left").textContent = rs(left);
+    $("b-left").className = left < 0 ? "bad" : "";
+    var w = $("b-why");
+    w.className = "verdict" + (!ok || left < 0 ? " bad" : "");
+    w.textContent = !ok ? "No budget works until the product itself makes money. Fix section 1 first."
+      : left < 0 ? "Your target is above your break-even, so you'd lose " + rs(-left) + " on every order. Lower it to under " + rs(max) + "."
+      : "Your goal needs " + rs(want) + " a day. The learning minimum is " + rs(min) + " a day. Your budget is the bigger of the two." +
+        (v.target > 0 ? " Target ROAS: " + (v.price / v.target).toFixed(2) + "." : "");
+  }
+  ids.forEach(function (id) { $(id).addEventListener("input", calc); });
+  calc();
+})();
+</script>
+<script src="/free/free.js" onerror="document.documentElement.classList.remove('gated')"></script>
+</body>
+</html>

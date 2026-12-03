@@ -92,6 +92,19 @@ const FREE = {
       "Open this before your next edit 👇",
     ],
   },
+  breakeven: {
+    keyword: "BREAKEVEN", // R02 (7 Dec 2026) and R08 (16 Dec 2026)
+    title: "The break-even calculator",
+    post: null,
+    intros: [
+      "Here's your break-even calculator 👇",
+      "Your calculator is ready 👇",
+      "As promised, the break-even calculator (COD and RTO included):",
+      "Here you go, the break-even calculator:",
+      "Thanks for commenting! Here's the calculator:",
+      "Put your own numbers in this 👇",
+    ],
+  },
 };
 const IG_KEYWORDS = Object.fromEntries(Object.entries(FREE).map(([slug, f]) => [f.keyword, slug]));
 
@@ -203,7 +216,7 @@ async function igPost(env, path, body) {
 }
 
 function igMatchKeyword(text) {
-  const words = String(text || "").toUpperCase().match(/[A-Z0-9]+/g) || [];
+  const words = String(text || "").toUpperCase().replace(/\bBREAK[\s\-\u2010-\u2015]+EVEN\b/g, "BREAKEVEN").match(/[A-Z0-9]+/g) || [];
   return words.find((w) => Object.prototype.hasOwnProperty.call(IG_KEYWORDS, w)) || null;
 }
 
