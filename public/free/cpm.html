@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script src="/pixel.js"></script>
+<script src="/clarity.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>The placement audit — Operator's Playbook</title>
+<meta name="description" content="Find the placement eating your Meta ads budget, decide if it deserves to go, and switch it off where Meta has moved the setting." />
+<meta property="og:title" content="The placement audit" />
+<meta property="og:description" content="Find the placement eating your budget, and where to switch it off now." />
+<meta property="og:url" content="https://operatorsplaybook.com/free/cpm" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E8893A'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/free/free.css" />
+<script>/* email first: hide the content until this browser has signed up (see free.js) */
+try{if(localStorage.getItem("opf_email")!=="1")document.documentElement.classList.add("gated")}catch(e){document.documentElement.classList.add("gated")}</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/free"><i>OP</i>Operator's Playbook</a>
+    <a class="all" href="/free">All free resources &rarr;</a>
+  </div>
+
+  <p class="kicker">Free checklist</p>
+  <h1>The placement audit</h1>
+  <p class="lede">Your CPM dropped. Ten minutes in Ads Manager tells you whether your ad got better, or Meta just found a cheaper place to show it.</p>
+
+  <div class="card accent">
+    <h3>The off switch has moved</h3>
+    <p>Meta is removing the placement choice from ad sets in <strong>Sales, Leads and App promotion</strong> campaigns. It's a gradual rollout, so your account may or may not have it yet. You can still exclude some placements, but for the whole ad account. Section 4 has both routes.</p>
+  </div>
+
+  <h2><span class="n">1</span>Pull the report</h2>
+  <ul class="list steps">
+    <li>In Ads Manager, set the date range to <strong>the last 7 days</strong>. Then run it again for the 7 days before the CPM dropped.</li>
+    <li>Open the <strong>Campaigns</strong> tab.</li>
+    <li>Click <strong>Breakdown → By delivery → Placement</strong>.</li>
+    <li>Show these columns: amount spent, CPM, CTR (link), landing page views, purchases.</li>
+  </ul>
+  <p>Meta marks the placement split as estimated, so read it for big patterns, not small gaps.</p>
+
+  <h2><span class="n">2</span>Look for the trap</h2>
+  <p>It takes all four together. One alone proves nothing.</p>
+  <div class="card">
+    <ul class="list no">
+      <li><strong>One placement took over the spend</strong> in the same days the CPM fell.</li>
+      <li><strong>Its CTR is several times higher</strong> than Feed, Reels or Stories.</li>
+      <li><strong>Few of those clicks become landing page views.</strong> People tapped by accident and left before the page loaded.</li>
+      <li><strong>No purchases.</strong></li>
+    </ul>
+  </div>
+  <p>The usual suspect is <strong>Audience Network</strong>: ads inside other companies' apps. One of its formats, rewarded video, shows your ad to someone who's watching to earn a reward in a game.</p>
+
+  <h2><span class="n">3</span>Decide, before you cut</h2>
+  <p>Meta's advice is to leave every placement on. It says ad sets using Advantage+ placements had an 11.7% lower cost per action on average in its own tests. It also warns about the "breakdown effect": a placement that looks expensive can still be keeping your total cost down. So don't cut a placement for being a bit worse.</p>
+  <p>This is our rule, not Meta's:</p>
+  <div class="scroll">
+    <table class="table">
+      <tr><th>What you see</th><th>What to do</th></tr>
+      <tr><td>Spent less than 3× your target cost per purchase</td><td>Wait. Too early to judge.</td></tr>
+      <tr><td>Spent 3× or more, no purchases, all four signs above</td><td>Exclude it.</td></tr>
+      <tr><td>It sells, but costs more than the others</td><td>Keep it. Judge the whole campaign.</td></tr>
+      <tr><td>CPM fell, purchases rose</td><td>Nothing. Your ad got better.</td></tr>
+      <tr><td>Optimising for link clicks or leads</td><td>Exclude Audience Network before you launch. Meta finds the cheapest click or form, and accidental ones are cheap.</td></tr>
+    </table>
+  </div>
+  <p>Example: your target is ₹300 a purchase. A placement with ₹500 spent and no sales gets more time. One with ₹900 spent, no sales and all four signs goes.</p>
+
+  <h2><span class="n">4</span>Switch it off</h2>
+  <div class="card">
+    <h3>Route A: for the whole ad account</h3>
+    <p>Use this if the ad set no longer lets you choose placements.</p>
+    <ul class="list steps">
+      <li>In Ads Manager, click <strong>All tools → Advertising settings</strong> (under Advertise).</li>
+      <li>Open <strong>Placement controls</strong> and turn on <strong>My business can only advertise on specific placements</strong>.</li>
+      <li>Untick what you want to exclude. Meta's list has four: Audience Network native, banner and interstitial; Audience Network rewarded videos; Facebook Marketplace; Facebook right column.</li>
+      <li>If you see the option, set it <strong>by objective</strong>, so a Sales problem doesn't change your other campaigns.</li>
+      <li>Click <strong>Review changes</strong>, then <strong>Confirm</strong>.</li>
+    </ul>
+    <p>It applies to every campaign already running too, and can take up to 48 hours to reach them.</p>
+  </div>
+  <div class="card">
+    <h3>Route B: for one ad set</h3>
+    <p>For Awareness, Traffic and Engagement campaigns, and any account that still has the old setting.</p>
+    <ul class="list steps">
+      <li>Open the ad set and find <strong>Placements</strong>. You may need <strong>Show more settings</strong> or <strong>Manual placements</strong>.</li>
+      <li>Untick the placement.</li>
+      <li>Look for <strong>Allow limited spending to excluded placements</strong>. It's on by default for eligible accounts and lets Meta spend <strong>up to 5% of your budget</strong> on the placements you just excluded. Turn it off if you want zero.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Not sure? Bid less instead</h3>
+    <p>Placement value rules let you tell Meta a placement is worth less to you, so it bids lower there instead of stopping. Useful when a placement sells a little.</p>
+  </div>
+
+  <h2><span class="n">5</span>After the change</h2>
+  <ul class="list steps">
+    <li><strong>Expect CPM to go up.</strong> That's the cheap inventory leaving. It isn't a problem by itself.</li>
+    <li><strong>Make your other edits at the same time.</strong> We treat this as a significant edit that can restart learning.</li>
+    <li><strong>Run the report again after 7 days.</strong> Compare cost per purchase, not CPM or CTR.</li>
+  </ul>
+
+  <p class="source">Sources: Meta Business Help Center, <a href="https://www.facebook.com/business/help/1546753450586085">What's new in placement settings</a>, <a href="https://www.facebook.com/business/help/1438478636941047">Account controls</a>, <a href="https://www.facebook.com/business/help/1462437878221374">Limited spending on placements</a>, <a href="https://www.facebook.com/business/help/196554084569964">Advantage+ placements</a>, <a href="https://www.facebook.com/business/help/770303663944673">The breakdown effect</a>, <a href="https://www.facebook.com/business/help/1098535543548363">Results by placement</a> and <a href="https://www.facebook.com/business/help/1808815812765433">Rewarded video</a>. Checked 3 Dec 2026. The four signs and the 3× rule are ours.</p>
+
+  <div class="sub">
+    <h3>Want the next one?</h3>
+    <p>One free resource like this every week or so. No spam; unsubscribe anytime.</p>
+    <form id="sub-form" data-slug="cpm">
+      <input type="email" name="email" placeholder="you@email.com" autocomplete="email" data-clarity-mask="true" required aria-label="Email" />
+      <button class="go" type="submit">Send me the next one</button>
+    </form>
+    <p class="msg" id="sub-msg" aria-live="polite"></p>
+  </div>
+
+  <footer>
+    Made by <a href="https://www.instagram.com/operators.playbook/">@operators.playbook</a>.
+    The full step-by-step course is <a href="/">Operator's Playbook</a>.
+  </footer>
+</div>
+<script src="/free/free.js" onerror="document.documentElement.classList.remove('gated')"></script>
+</body>
+</html>
