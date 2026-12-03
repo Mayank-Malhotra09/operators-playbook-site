@@ -118,6 +118,19 @@ const FREE = {
       "Check this before you celebrate a cheap CPM 👇",
     ],
   },
+  page: {
+    keyword: "LEAK", // R06 (12 Dec 2026). Not "PAGE": an everyday word.
+    title: "The landing page leak checklist",
+    post: null,
+    intros: [
+      "Here's your landing page leak checklist 👇",
+      "Your checklist is ready 👇",
+      "As promised, the leak checklist:",
+      "Here you go, the landing page leak checklist:",
+      "Thanks for commenting! Here's the checklist:",
+      "Open this on your phone, next to your product page 👇",
+    ],
+  },
 };
 const IG_KEYWORDS = Object.fromEntries(Object.entries(FREE).map(([slug, f]) => [f.keyword, slug]));
 

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script src="/pixel.js"></script>
+<script src="/clarity.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>The landing page leak checklist — Operator's Playbook</title>
+<meta name="description" content="Clicks but no sales? Find the step where visitors leave, then check your product page on a phone, in order." />
+<meta property="og:title" content="The landing page leak checklist" />
+<meta property="og:description" content="Clicks but no sales? Find where visitors leave, then fix that first." />
+<meta property="og:url" content="https://operatorsplaybook.com/free/page" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E8893A'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/free/free.css" />
+<script>/* email first: hide the content until this browser has signed up (see free.js) */
+try{if(localStorage.getItem("opf_email")!=="1")document.documentElement.classList.add("gated")}catch(e){document.documentElement.classList.add("gated")}</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/free"><i>OP</i>Operator's Playbook</a>
+    <a class="all" href="/free">All free resources &rarr;</a>
+  </div>
+
+  <p class="kicker">Free checklist</p>
+  <h1>The landing page leak checklist</h1>
+  <p class="lede">Your ad's job is the click. Your page's job is the sale. If you're getting clicks and no orders, find the step where people leave and fix that one first.</p>
+
+  <div class="card accent">
+    <h3>Why the page comes first</h3>
+    <p>Cost per sale = cost per click ÷ the share of visitors who buy. With clicks at ₹10:</p>
+    <div class="scroll"><table class="table">
+      <tr><th>Visitors who buy</th><th>Cost per sale</th></tr>
+      <tr><td>1 in 200</td><td>₹2,000</td></tr>
+      <tr><td>1 in 100</td><td>₹1,000</td></tr>
+      <tr><td>2 in 100</td><td>₹500</td></tr>
+      <tr><td>3 in 100</td><td>₹333</td></tr>
+    </table></div>
+    <p>Same ad, same clicks. Only the page changed.</p>
+  </div>
+
+  <h2><span class="n">1</span>Find the leak</h2>
+  <p>In Ads Manager, for the last 7 days, add these columns: link clicks, landing page views, adds to cart, checkouts initiated, purchases. Look for the biggest drop from one to the next.</p>
+  <div class="scroll"><table class="table">
+    <tr><th>Where people disappear</th><th>Where to look</th></tr>
+    <tr><td>Link clicks → landing page views</td><td>Speed (section 2). Or accidental taps: check the placement split.</td></tr>
+    <tr><td>Landing page views → add to cart</td><td>First screen and trust (sections 3 and 4).</td></tr>
+    <tr><td>Add to cart → checkout</td><td>Shipping cost or delivery date that shows up late (section 5).</td></tr>
+    <tr><td>Checkout → purchase</td><td>Payment options, forced login, errors (sections 5 and 6).</td></tr>
+  </table></div>
+  <p>A landing page view is counted when the page loads after a click, so a big gap there means people left before seeing anything. If a column is empty, check that your pixel sends that event before you blame the page.</p>
+
+  <h2><span class="n">2</span>Speed</h2>
+  <ul class="list steps">
+    <li>Turn off Wi-Fi. Open your link on mobile data, on an ordinary phone, not your newest one.</li>
+    <li>Count until you can read the headline and see the product. <strong>Over 3 seconds, fix this before anything else.</strong> (3 seconds is our line.)</li>
+    <li>Run the link through Google's free <strong>PageSpeed Insights</strong> and read the Mobile tab.</li>
+    <li>The usual fixes: compress images, remove apps and scripts you don't use, and skip redirects and link shorteners.</li>
+  </ul>
+
+  <h2><span class="n">3</span>First screen</h2>
+  <p>Without scrolling, on a phone:</p>
+  <ul class="list steps">
+    <li>Does it repeat the ad's promise, in nearly the same words?</li>
+    <li>Is it the same product, colour and price as the ad?</li>
+    <li>If the ad had an offer, is the offer there?</li>
+    <li>Can you see the price and a buy button?</li>
+    <li>Is a pop-up covering it all? Delay it or remove it for ad traffic.</li>
+  </ul>
+
+  <h2><span class="n">4</span>Trust</h2>
+  <ul class="list steps">
+    <li>Real reviews near the price, with customer photos if you have them.</li>
+    <li>The return policy in one line, next to the buy button.</li>
+    <li>When it will arrive, in days.</li>
+    <li>Payment logos, and a phone number or WhatsApp that someone answers.</li>
+  </ul>
+
+  <h2><span class="n">5</span>Payment and delivery</h2>
+  <ul class="list steps">
+    <li>Is cash on delivery or UPI visible on the product page, not only at checkout?</li>
+    <li>Is the shipping cost shown before checkout? If COD costs extra, say so early.</li>
+    <li>Can people check out without creating an account?</li>
+    <li>How many fields are there? Delete the ones you never use.</li>
+  </ul>
+
+  <h2><span class="n">6</span>Buy it yourself</h2>
+  <p>Start to finish, with real money. This finds what the other sections miss.</p>
+  <ul class="list steps">
+    <li>Start from the ad, not your browser. Links tapped in Instagram and Facebook often open inside the app, where logins and payment apps can behave differently.</li>
+    <li>Pay once with UPI. Place a second order with COD.</li>
+    <li>Check that the confirmation page, email and SMS or WhatsApp arrive.</li>
+    <li>Check that both orders reached your store, then cancel them.</li>
+    <li>Ask someone who has never seen your site to do the same while you watch. Don't help.</li>
+  </ul>
+
+  <h2><span class="n">7</span>Let AI look at it</h2>
+  <p>Attach screenshots of the ad and the page to Claude, ChatGPT or Gemini. If the ad is a video, use <strong>Gemini</strong>: it's the only one of the three that can watch it.</p>
+  <div class="prompt"><div id="p1">Here is my ad and my product page. [paste the text or attach screenshots of both] Read them as someone on a phone who just tapped the ad. Does the first screen keep the ad's promise? List everything that would make you leave before adding to cart, worst first.</div><button class="copy" data-copy="p1">Copy</button></div>
+
+  <div class="card">
+    <h3>Then judge the ad again</h3>
+    <p>Fix the biggest leak first and leave the ad alone while you do it. Give it <strong>two days</strong>, then compare the same step in section 1. Only a few orders a day? Give it a week, because two days of small numbers will fool you.</p>
+  </div>
+
+  <p class="source">Sources: Meta Business Help Center, <a href="https://www.facebook.com/business/help/646884317670110">Landing page views</a> and <a href="https://www.facebook.com/business/help/1128217570676297">How to optimize for mobile</a>. Checked 3 Dec 2026. The rest is our own checklist.</p>
+
+  <div class="sub">
+    <h3>Want the next one?</h3>
+    <p>One free resource like this every week or so. No spam; unsubscribe anytime.</p>
+    <form id="sub-form" data-slug="page">
+      <input type="email" name="email" placeholder="you@email.com" autocomplete="email" data-clarity-mask="true" required aria-label="Email" />
+      <button class="go" type="submit">Send me the next one</button>
+    </form>
+    <p class="msg" id="sub-msg" aria-live="polite"></p>
+  </div>
+
+  <footer>
+    Made by <a href="https://www.instagram.com/operators.playbook/">@operators.playbook</a>.
+    The full step-by-step course is <a href="/">Operator's Playbook</a>.
+  </footer>
+</div>
+<script src="/free/free.js" onerror="document.documentElement.classList.remove('gated')"></script>
+</body>
+</html>
