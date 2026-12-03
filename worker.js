@@ -105,6 +105,19 @@ const FREE = {
       "Put your own numbers in this 👇",
     ],
   },
+  cpm: {
+    keyword: "TRAP", // R01 (9 Dec 2026). Not "CPM": people type that in normal comments.
+    title: "The placement audit",
+    post: null,
+    intros: [
+      "Here's your placement audit 👇",
+      "Your checklist is ready 👇",
+      "As promised, the placement audit:",
+      "Here you go, the placement audit checklist:",
+      "Thanks for commenting! Here's the placement audit:",
+      "Check this before you celebrate a cheap CPM 👇",
+    ],
+  },
 };
 const IG_KEYWORDS = Object.fromEntries(Object.entries(FREE).map(([slug, f]) => [f.keyword, slug]));
 
