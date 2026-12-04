@@ -131,6 +131,19 @@ const FREE = {
       "Open this on your phone, next to your product page 👇",
     ],
   },
+  stuck: {
+    keyword: "STUCK", // R05 (14 Dec 2026). Not "SPEND": an everyday word.
+    title: "The not-spending troubleshooter",
+    post: null,
+    intros: [
+      "Here's your not-spending troubleshooter 👇",
+      "Your troubleshooter is ready 👇",
+      "As promised, the checks in order:",
+      "Here you go, the not-spending troubleshooter:",
+      "Thanks for commenting! Here's the troubleshooter:",
+      "Work down this one, boring causes first 👇",
+    ],
+  },
 };
 const IG_KEYWORDS = Object.fromEntries(Object.entries(FREE).map(([slug, f]) => [f.keyword, slug]));
 

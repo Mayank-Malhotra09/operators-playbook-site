@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script src="/pixel.js"></script>
+<script src="/clarity.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>The not-spending troubleshooter — Operator's Playbook</title>
+<meta name="description" content="Meta campaign says Active but spends nothing? Check these causes in order, boring ones first." />
+<meta property="og:title" content="The not-spending troubleshooter" />
+<meta property="og:description" content="Says Active, spends nothing? Check these in order." />
+<meta property="og:url" content="https://operatorsplaybook.com/free/stuck" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E8893A'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/free/free.css" />
+<script>/* email first: hide the content until this browser has signed up (see free.js) */
+try{if(localStorage.getItem("opf_email")!=="1")document.documentElement.classList.add("gated")}catch(e){document.documentElement.classList.add("gated")}</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/free"><i>OP</i>Operator's Playbook</a>
+    <a class="all" href="/free">All free resources &rarr;</a>
+  </div>
+
+  <p class="kicker">Free troubleshooter</p>
+  <h1>The not-spending troubleshooter</h1>
+  <p class="lede">Your campaign says Active and nothing is spending. Work down this page in order. The cause is almost always boring, and the boring causes take a minute each to check.</p>
+
+  <div class="card accent">
+    <h3>First, read the Delivery column</h3>
+    <p>In Ads Manager, look at the <strong>Delivery</strong> column at all three levels: campaign, ad set and ad. It often names the problem outright: <strong>Completed</strong>, <strong>In review</strong>, <strong>Rejected</strong>, <strong>Not delivering</strong>. Hover over it for the reason. A campaign can say Active while one level under it is off.</p>
+  </div>
+
+  <h2><span class="n">1</span>Billing</h2>
+  <ul class="list steps">
+    <li>Open <strong>Billing &amp; payments</strong>. Look for a failed or declined payment. When a payment fails, Meta stops your campaigns until you pay what you owe.</li>
+    <li>Pay the balance, or add a new payment method and pay with that. If the card looks fine, ask your bank why it was declined.</li>
+    <li>Check the <strong>account spending limit</strong> in the same place. When the account reaches it, ads stop. Raise or reset it.</li>
+    <li>A banner saying the ad account is disabled or restricted? That comes before everything else on this page.</li>
+  </ul>
+
+  <h2><span class="n">2</span>Dates and switches</h2>
+  <ul class="list steps">
+    <li><strong>End date.</strong> If you set one when you built the campaign, it stops on that day. Its status can still read Active while Delivery says <strong>Completed</strong>. Edit the ad set's schedule.</li>
+    <li><strong>Start date.</strong> A start date in the future means it's scheduled, not broken.</li>
+    <li><strong>Every level switched on.</strong> The campaign, the ad set and at least one ad. A single ad turned off is enough to leave an ad set with nothing to show.</li>
+  </ul>
+
+  <h2><span class="n">3</span>Edits waiting for review</h2>
+  <p>Changing any of these sends the ad back to review:</p>
+  <div class="card">
+    <ul class="list no">
+      <li>Targeting</li>
+      <li>Creative: image, video, text or link</li>
+      <li>Optimisation</li>
+      <li>Billing event</li>
+    </ul>
+  </div>
+  <p>Changing the budget, bid or schedule doesn't. Meta says most reviews finish within 24 hours, sometimes longer. So make all your edits in one go, then leave it alone.</p>
+
+  <h2><span class="n">4</span>Rejected ads</h2>
+  <ul class="list steps">
+    <li>Filter the Ads tab by Delivery: <strong>Rejected</strong>. The reason, and the policy it broke, is on the ad and in your notifications.</li>
+    <li>Fix that one thing and publish again. It goes back to review.</li>
+    <li>Sure it's a mistake? Request another review from Business Support Home.</li>
+  </ul>
+
+  <h2><span class="n">5</span>Still nothing?</h2>
+  <p>Only now look at the less boring causes. These are our usual suspects, in the order we check them:</p>
+  <ul class="list steps">
+    <li><strong>A cost cap or bid cap set too low.</strong> Meta won't spend if it can't get results at your price. Raise it, or switch to highest volume for a few days.</li>
+    <li><strong>An audience that's too small</strong>: one city, a narrow age band, several exclusions. Loosen it.</li>
+    <li><strong>A budget too small to compete.</strong> See the backwards budget: work out your minimum from your cost per sale.</li>
+    <li><strong>A broken pixel event.</strong> If the ad set optimises for Purchase and the event stopped firing, delivery can slow to a crawl. Check Events Manager.</li>
+  </ul>
+
+  <div class="card">
+    <h3>Don't do this</h3>
+    <p>Don't duplicate the campaign or rebuild it from scratch until you've been through sections 1 to 4. A copy has the same failed card, the same schedule and the same review queue, and starts learning from zero.</p>
+  </div>
+
+  <p class="source">Sources: Meta Business Help Center, <a href="https://www.facebook.com/business/help/236201204528536">Troubleshoot ad delivery</a>, <a href="https://www.facebook.com/business/help/204262623014330">Declined payments</a>, <a href="https://www.facebook.com/business/help/314975868920621">Account spending limit</a>, <a href="https://www.facebook.com/business/help/204798856225114">About ads in review</a> and <a href="https://www.facebook.com/business/help/988356550342487">Publishing and rejected ads</a>. Checked 4 Dec 2026. The order, section 5 and the last box are ours.</p>
+
+  <div class="sub">
+    <h3>Want the next one?</h3>
+    <p>One free resource like this every week or so. No spam; unsubscribe anytime.</p>
+    <form id="sub-form" data-slug="stuck">
+      <input type="email" name="email" placeholder="you@email.com" autocomplete="email" data-clarity-mask="true" required aria-label="Email" />
+      <button class="go" type="submit">Send me the next one</button>
+    </form>
+    <p class="msg" id="sub-msg" aria-live="polite"></p>
+  </div>
+
+  <footer>
+    Made by <a href="https://www.instagram.com/operators.playbook/">@operators.playbook</a>.
+    The full step-by-step course is <a href="/">Operator's Playbook</a>.
+  </footer>
+</div>
+<script src="/free/free.js" onerror="document.documentElement.classList.remove('gated')"></script>
+</body>
+</html>
