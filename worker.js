@@ -144,6 +144,19 @@ const FREE = {
       "Work down this one, boring causes first 👇",
     ],
   },
+  audience: {
+    keyword: "BOX", // R07 (19 Dec 2026). Not "AUDIENCE": an everyday word.
+    title: "The audience setup cheat sheet",
+    post: null,
+    intros: [
+      "Here's your audience setup cheat sheet 👇",
+      "Your cheat sheet is ready 👇",
+      "As promised, hard rules vs suggestions:",
+      "Here you go, the audience cheat sheet:",
+      "Thanks for commenting! Here's the cheat sheet:",
+      "Check this before your next audience setup 👇",
+    ],
+  },
 };
 const IG_KEYWORDS = Object.fromEntries(Object.entries(FREE).map(([slug, f]) => [f.keyword, slug]));
 
