@@ -26,6 +26,11 @@
     });
   });
 
+  // /free index: a resource card appears once its post is live (scheduled posts go out without anyone here).
+  document.querySelectorAll(".res[data-from]").forEach(function (c) {
+    if (Date.now() >= Date.parse(c.getAttribute("data-from"))) c.classList.add("on");
+  });
+
   if (!form) { root.classList.remove("gated"); return; }
 
   if (isResource && !gated) { box.remove(); return; } // already signed up on this browser
